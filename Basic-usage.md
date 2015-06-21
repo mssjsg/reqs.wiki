@@ -72,7 +72,8 @@ Then add 2 requests to get home data and navigation data which will be executed 
 reqs.then(new Request() {
     @Override
     public void onCall(RequestSession session) {
-        Config config = session.getLastStepData(Config.class); //getLastStepData can return the response in last step which match the class param.
+        Config config = session.getLastStepData(Config.class); 
+        //getLastStepData can return the response in last step which match the class param.
         getHomeData(config, session);
     }
 }, new Request() {
@@ -114,12 +115,14 @@ Reqs reqs = Reqs.create().then(new Request() {
     @Override
     public void onCall(RequestSession session) {
         Config config = session.getLastStepData(Config.class);
+        //getLastStepData can return the response in last step which match the class param.
         getHomeData(config, session);
     }
 }, new Request() {
     @Override
     public void onCall(RequestSession session) {
         Config config = session.getLastStepData(Config.class);
+        //getLastStepData can return the response in last step which match the class param.
         getNavigation(config, session);
     }
 }).done(new Reqs.OnDoneListener() {
