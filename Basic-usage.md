@@ -104,3 +104,34 @@ the last step is start the requests flow:
 reqs.start();
 ```
 As you may have guessed(known), the above steps can be chained in one statement.
+Reqs reqs = Reqs.create().then(new Request() {
+    @Override
+    public void onCall(RequestSession session) {
+        getAppConfigs(session);
+    }
+}).then(new Request() {
+    @Override
+    public void onCall(RequestSession session) {
+        Config config = session.getLastStepData(Config.class);
+        getHomeData(config, session);
+    }
+}, new Request() {
+    @Override
+    public void onCall(RequestSession session) {
+        Config config = session.getLastStepData(Config.class);
+        getNavigation(config, session);
+    }
+}).done(new Reqs.OnDoneListener() {
+        @Override
+        public void onSuccess(Reqs reqs, List<Response> responses) {
+            HomeData homeData = reqs.getLastStepData(HomeData.class);
+            NavigationData navigationData = reqs.getLastStepData(NavigationData.class);
+            showHomePage(navigationData, homeData);
+        }
+
+        @Override
+        public void onFailure(Response failedResponse) {
+            showError(failedResponse.getData(Error.class));
+        }
+    });
+```
