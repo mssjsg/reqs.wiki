@@ -104,6 +104,7 @@ the last step is start the requests flow:
 reqs.start();
 ```
 As you may have guessed(known), the above steps can be chained in one statement.
+```java
 Reqs reqs = Reqs.create().then(new Request() {
     @Override
     public void onCall(RequestSession session) {
@@ -134,4 +135,8 @@ Reqs reqs = Reqs.create().then(new Request() {
             showError(failedResponse.getData(Error.class));
         }
     });
+```
+Don't forget to call start():
+```java
+reqs.start();
 ```
