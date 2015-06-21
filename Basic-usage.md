@@ -23,9 +23,9 @@ private void getAppConfigs(final RequestSession session) {
         }
     }
 }
-private void getNavigation(final RequestSession session) {
+private void getNavigation(Config config, final RequestSession session) {
     //assume that contentManager is an existing callback based API for fetching content data.
-    contentManager.getNavigation(new Callback<NavigationData> {
+    contentManager.getNavigation(config, new Callback<NavigationData> {
         public void onSuccess(NavigationData data) {
             if (data == null) {
                 session.fail("no navigation");
@@ -38,9 +38,9 @@ private void getNavigation(final RequestSession session) {
         }
     }
 }
-private void getHomeData(final RequestSession session) {
+private void getHomeData(Config config, final RequestSession session) {
     //assume that contentManager is an existing callback based API for fetching content data.
-    contentManager.getHomeData(new Callback<HomeData> {
+    contentManager.getHomeData(config, new Callback<HomeData> {
         public void onSuccess(HomeData data) {
             if (data == null) {
                 session.fail("no home data");
@@ -55,3 +55,52 @@ private void getHomeData(final RequestSession session) {
 }
 ```
 The second step is to create a Reqs object:
+```java
+Reqs reqs = Reqs.create();
+```
+Then add the request to get the app config:
+```java
+reqs.then(new Request() {
+    @Override
+    public void onCall(RequestSession session) {
+        getAppConfigs(session);
+    }
+});
+```
+Then add 2 requests to get home data and navigation data which will be executed in parallel and after the request to get app config responsed:
+```java
+reqs.then(new Request() {
+    @Override
+    public void onCall(RequestSession session) {
+        Config config = session.getLastStepData(Config.class);
+        getHomeData(config, session);
+    }
+}, new Request() {
+    @Override
+    public void onCall(RequestSession session) {
+        Config config = session.getLastStepData(Config.class);
+        getNavigation(config, session);
+    }
+});
+```
+define what to do when the requests flow is done:
+```java
+reqs.done(new Reqs.OnDoneListener() {
+        @Override
+        public void onSuccess(Reqs reqs, List<Response> responses) {
+            HomeData homeData = reqs.getLastStepData(HomeData.class);
+            NavigationData navigationData = reqs.getLastStepData(NavigationData.class);
+            showHomePage(navigationData, homeData);
+        }
+
+        @Override
+        public void onFailure(Response failedResponse) {
+            showError(failedResponse.getData(Error.class));
+        }
+    });
+```
+the last step is start the requests flow:
+```java
+reqs.start();
+```
+As you may have guessed(known), the above steps can be chained in one statement.
